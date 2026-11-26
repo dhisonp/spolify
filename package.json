@@ -1,0 +1,20 @@
+{
+  "name": "reclify",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "check": "tsc --noEmit",
+    "dev": "npm run build && uv run pywrangler dev --ip 127.0.0.1",
+    "deploy": "npm run build && uv run pywrangler deploy"
+  },
+  "dependencies": {
+    "solid-js": "^1.9.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "vite": "^7.0.0",
+    "vite-plugin-solid": "^2.11.0",
+    "wrangler": "^4.0.0"
+  }
+}

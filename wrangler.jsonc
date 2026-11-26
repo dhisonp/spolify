@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "reclify",
+  "main": "src/main.py",
+  "compatibility_date": "2026-11-26",
+  "compatibility_flags": ["python_workers"],
+  "assets": {
+    "directory": "dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/", "/api", "/api/*"]
+  },
+  "durable_objects": {
+    "bindings": [{"name": "SESSIONS", "class_name": "SessionObject"}]
+  },
+  "migrations": [
+    {"tag": "v1", "new_sqlite_classes": ["SessionObject"]}
+  ]
+}

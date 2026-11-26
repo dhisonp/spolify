@@ -1,82 +1,48 @@
-# Reclify - Playlist Generator and Song Recommender
+# Reclify
 
-### What is Reclify?
+Reclify builds Spotify playlists from catalog search, your top tracks, or your liked songs. Set release-year and duration bounds, control explicit tracks and tracks per artist, then review the list before saving it to Spotify.
 
-Enhance your music discovery experience with Reclify a barebones yet effective music recommender. Adjust your recommendation settings and create tailored playlists.
+SolidJS renders the browser UI. FastAPI serves the built page and the same-origin API on a Cloudflare Python Worker. A Durable Object holds each session and its previews.
 
-### Anything to know about?
+## Run locally
 
-This app is still under development, and Spotify requires the developer to register potential authenticated users. Please contact me if you're interested in testing the app.
+1. Install Node.js 22.12+ or 24+ and [uv](https://docs.astral.sh/uv/).
+2. In the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard), select an app, enable Web API access, and register the exact redirect URL `http://127.0.0.1:8787/api/auth/callback`. Spotify Development Mode requires the app owner to have Premium and users to be on the app’s allowlist. New apps support up to five authorized users. [Spotify’s guide](https://developer.spotify.com/documentation/web-api/tutorials/february-2026-migration-guide)
+3. Copy `.dev.vars.example` to `.dev.vars` and fill in `SPOTIFY_CLIENT_ID`. This PKCE flow uses the client ID.
+4. Run:
 
-### Developer and Technical Notes
+   ```sh
+   npm ci
+   uv sync
+   npm run dev
+   ```
 
-Our application is currently in its prototype/MVP stage and will continue to undergo development to further enhance its functionality and user experience. While the application's user interface boasts a minimalistic design, we have made sure it is visually pleasing while prioritizing functionality. For more information on our technology stack and upcoming updates, please refer to the repository linked at the top of this page.
+Open [http://127.0.0.1:8787](http://127.0.0.1:8787) and sign in with an invited account. Use the numeric loopback host to match Spotify’s callback. Rerun `npm run build` after frontend edits to refresh the assets Wrangler serves.
 
-## Screenshots
+Playlist visibility defaults to unlisted. Anyone with a playlist link can open it.
 
-<span><i>UI/UX are not final.</i></span>
-![Screenshot 1](./assets/reclify-demo-2.png)
-![Screenshot 1](./assets/reclify-demo-3.jpg)
-![Screenshot 1](./assets/reclify-demo-4.png)
-![Screenshot 1](./assets/reclify-demo-5.png)
+Catalog keywords and genre feed Spotify's track search. Track and artist seeds add tracks by the selected artists, and album seeds add tracks from those releases. Release year, duration, explicit lyrics, and the artist cap apply across the selected source. Generation searches a bounded set of candidates, so tight filters can return fewer tracks than requested.
 
-## Tech Stack
+## Checks
 
-### Front-end:
+```sh
+npm run check
+npm run build
+uv run ruff check
+uv run ruff format --check
+uv run pytest
+uv run pywrangler deploy --dry-run
+```
 
--   <b>Next.js</b>/TypeScript
--   TailwindCSS
+## Deploy when ready
 
-### Back-end
+Set the Worker name in `wrangler.jsonc`, register `https://<your-worker-host>/api/auth/callback` in the Spotify dashboard, and set the two Worker variables below. Pick your intended Workers hostname or custom domain before setting the callback. Use your Worker configuration for the public client ID and redirect URI.
 
--   <b>Flask</b>/Python
--   Spotipy (Spotify API Python Wrapper)
+```json
+"vars": {
+  "SPOTIFY_CLIENT_ID": "<your-client-id>",
+  "SPOTIFY_REDIRECT_URI": "https://<your-worker-host>/api/auth/callback"
+}
+```
 
-### Deployment / DevOps
-
--   Docker
--   NGINX
--   Vercel
--   DigitalOcean (VPS)
-
-## Basic Features
-
--   Adjust various settings like popularity, dancibility, acousticness, etc. to customize the playlist.
--   Login to automatically generate playlist based on user's top songs.
--   Input up to 5 favorite artists, albums or songs to generate a playlist.
-
-## Developer Notes
-
--   Integration with Spotify Web API
--   Secure OAuth2 authentication flow
--   Efficient and lightweight backend using Flask/Python.
--   Dockerization for easy deployment and migration.
--   NGINX as a secure and lightweight web server with SSL certification.
-
-## In Development
-
--   Mini player for song preview.
--   Fun Spotify analytics and statistics
-
-## How To Run
-
-### Flask Microservice
-
-Flask is run under pip virtual environment (venv). To activate the venv, go to the `/server` subdirectory and run the following command:
-
-      source .venv/bin/activate
-
-Then, run:
-
-      python3 app/app.py
-
-Alternatively, you can utilize `flask run` instead. Firstly, go to /app subfolder by running `cd app`.Then,initialize the path by running:
-
-      export FLASK_APP=app.py
-      flask run --port 8080
-
-### Next.js
-You can simply run `npm run dev` after going to the /clients subdirectory.
-
-      cd client
-      npm run dev
+Run `npx wrangler login` and `npm run deploy`. Wrangler provisions the session Durable Object from the migration in `wrangler.jsonc`. Deploying under a new hostname creates a new session boundary. Playlists already saved in Spotify stay in Spotify.
