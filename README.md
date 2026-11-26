@@ -2,7 +2,22 @@
 
 Reclify builds Spotify playlists from catalog search, your top tracks, or your liked songs. Set release-year and duration bounds, control explicit tracks and tracks per artist, then review the list before saving it to Spotify.
 
-SolidJS renders the browser UI. FastAPI serves the built page and the same-origin API on a Cloudflare Python Worker. A Durable Object holds each session and its previews.
+## Screenshots
+
+Chrome captures from the local demo with sample Spotify data.
+
+![Reclify on desktop with a catalog seed, playlist filters, and a saved playlist preview](assets/reclify-builder-desktop.png)
+
+<details>
+<summary>Mobile screenshot</summary>
+
+![Reclify on mobile with the liked songs source, playlist filters, and a saved playlist preview](assets/reclify-builder-mobile.png)
+
+</details>
+
+## Stack
+
+[SolidJS](web/src/index.tsx) renders the browser UI. [Vite](vite.config.ts) builds the TypeScript frontend into `dist/`. [FastAPI](src/main.py) serves the built page and the same-origin API on a Cloudflare Python Worker. A SQLite-backed Durable Object stores each Spotify session and its previews. [Wrangler](wrangler.jsonc) configures the Worker, static assets, and session storage.
 
 ## Run locally
 
